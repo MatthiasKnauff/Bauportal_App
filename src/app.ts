@@ -50,6 +50,7 @@ function start() {
   huelle.reiter.push(reiter);
   huelle.wechsel.push(() => requestAnimationFrame(legen));
   new ResizeObserver(() => legen()).observe(huelle.flaeche);
+  ueberlagerungBeobachten();
   addEventListener("resize", () => legen());
 
   // Link „Im Bauportal PDF-Editor“ aus dem Bauportal (Rust fängt pdfeditor://… ab)
@@ -69,10 +70,31 @@ function start() {
 let geladen = false;
 function legen() {
   const r = huelle.flaeche.getBoundingClientRect();
-  const zeigen = huelle.modus !== "aus" && r.width > 0 && r.height > 0;
+  const zeigen = huelle.modus !== "aus" && r.width > 0 && r.height > 0 && !ueberlagert;
   if (!geladen && !zeigen) return;
   void invoke("bauportal_lage", { url: geladen ? null : aktuell(), x: r.left, y: r.top, b: r.width, h: r.height, zeigen }).catch((e) => toast(`Bauportal: ${String(e)}`, "error", 6000));
   geladen = true;
+}
+
+/** Dialoge, Menüs, Ausklapplisten und Einladungen des Editors liegen im Programmfenster – das Bauportal ist eine eigene Webansicht
+ *  darüber und würde sie verdecken. Solange so etwas offen ist (ein weiteres Element direkt in <body>), tritt das Bauportal zurück.
+ *  Kurze Hinweise unten rechts (.toasts) zählen nicht. */
+let ueberlagert = false;
+function ueberlagerungBeobachten() {
+  const zaehlt = (e: Element) =>
+    !e.classList.contains("app") && !e.classList.contains("toasts") && !(e.classList.contains("portal-invites") && !e.childElementCount);
+  const pruefen = () => {
+    const jetzt = [...document.body.children].some((e) => e.tagName !== "SCRIPT" && zaehlt(e));
+    if (jetzt === ueberlagert) return;
+    ueberlagert = jetzt;
+    legen();
+  };
+  const innen = new MutationObserver(pruefen);   // Einladungen kommen und gehen in ihrem bleibenden Kasten
+  new MutationObserver((m) => {
+    for (const r of m) for (const n of r.addedNodes) if (n instanceof Element && n.classList.contains("portal-invites")) innen.observe(n, { childList: true });
+    pruefen();
+  }).observe(document.body, { childList: true });
+  pruefen();
 }
 
 const gehe = (url: string) => invoke("bauportal_gehe", { url });
