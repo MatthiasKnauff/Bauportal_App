@@ -1,6 +1,6 @@
 [package]
 name = "bauportal"
-version = "0.1.0"
+version = "0.1.1"
 description = "Windows-App des Bauportals – mit dem Bauportal PDF-Editor"
 authors = ["Matthias Knauff"]
 edition = "2021"
