@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/tesseract/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/pdfium/
+*.log

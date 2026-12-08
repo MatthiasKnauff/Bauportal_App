@@ -1,0 +1,7 @@
+/* Reiter „Bauportal“ ganz links in der Reiterleiste des Editors */
+.bp-reiter { flex: none; font-weight: 600; }
+.bp-reiter.test { background: #fde7c7; }
+.bp-reiter.test.active { background: #fff4e3; }
+.bp-reiter-knopf { border: 0; background: transparent; padding: 1px 4px; border-radius: 4px; color: #666; cursor: pointer; line-height: 1; }
+.bp-reiter-knopf:hover { background: rgba(0, 0, 0, .08); }
+.bp-reiter-knopf.an { color: var(--accent); background: rgba(0, 0, 0, .06); }
