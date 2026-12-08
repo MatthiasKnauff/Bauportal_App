@@ -102,7 +102,7 @@ const gehe = (url: string) => invoke("bauportal_gehe", { url });
 /** Der Reiter „Bauportal“ ganz links: Klick = nach vorn, ⇆ = daneben, Rechtsklick/▾ = Menü */
 function reiter(): HTMLElement {
   const vorn = huelle.modus === "vorn", neben = huelle.modus === "neben";
-  const daneben = el("button", { class: "bp-reiter-knopf" + (neben ? " an" : ""), title: neben ? "Bauportal nicht mehr daneben zeigen" : "Bauportal neben dem PDF zeigen" }, icon("split", 14));
+  const daneben = el("button", { class: "bp-reiter-knopf" + (neben ? " an" : ""), title: neben ? "Bauportal nicht mehr daneben zeigen" : "Bauportal neben dem PDF zeigen" }, icon("daneben", 14));
   daneben.onclick = (e) => {
     e.stopPropagation();
     huelleModus(neben ? "aus" : "neben");
@@ -115,7 +115,7 @@ function reiter(): HTMLElement {
   };
   const test = istTest(aktuell());
   const t = el("div", { class: "doc-tab bp-reiter" + (vorn ? " active" : "") + (test ? " test" : ""), role: "tab", title: aktuell() },
-    icon("portal", 14), el("span", { class: "doc-tab-name" }, test ? "Bauportal · Testserver" : "Bauportal"), daneben, mehr);
+    icon("haus", 14), el("span", { class: "doc-tab-name" }, test ? "Bauportal · Testserver" : "Bauportal"), daneben, mehr);
   t.onclick = () => huelleModus("vorn");
   t.oncontextmenu = (e) => {
     e.preventDefault();
@@ -130,7 +130,7 @@ async function menue(x: number, y: number) {
   const punkt = (w: Oeffnen, label: string): MenuItem => ({ label, icon: wie === w ? "check" : undefined, run: () => merke("oeffnen", w) });
   const items: MenuItem[] = [
     { label: "Bauportal neu laden", icon: "refresh", run: () => void invoke("bauportal_neu_laden") },
-    { label: huelle.modus === "neben" ? "Nicht mehr daneben zeigen" : "Neben dem PDF zeigen", icon: "split", run: () => huelleModus(huelle.modus === "neben" ? "aus" : "neben") },
+    { label: huelle.modus === "neben" ? "Nicht mehr daneben zeigen" : "Neben dem PDF zeigen", icon: "daneben", run: () => huelleModus(huelle.modus === "neben" ? "aus" : "neben") },
     "-",
     punkt("register", "Pläne aus dem Bauportal: als Register"),
     punkt("daneben", "Pläne aus dem Bauportal: neben dem Bauportal"),
