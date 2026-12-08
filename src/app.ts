@@ -47,6 +47,7 @@ function start() {
     huelleModus("neben");
   };
 
+  huelle.name = "Bauportal";
   huelle.reiter.push(reiter);
   huelle.wechsel.push(() => requestAnimationFrame(legen));
   new ResizeObserver(() => legen()).observe(huelle.flaeche);
