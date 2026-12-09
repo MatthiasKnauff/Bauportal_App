@@ -23,7 +23,7 @@ fn abfangen(app: AppHandle) -> impl Fn(&Url) -> bool + Send + 'static {
     move |url| {
         if url.scheme() == "pdfeditor" {
             let _ = app.emit_to("main", "bauportal-link", url.as_str());
-            if let Some(w) = app.get_webview_window("main") {
+            if let Some(w) = app.get_window("main") {
                 let _ = w.unminimize();
                 let _ = w.set_focus();
             }
@@ -132,8 +132,22 @@ fn main() {
     .plugin(tauri_plugin_autostart::Builder::new().build())
     .setup(|app| {
         pdf_kern::einrichten(app)?;
+        // Ein Fenster mit zwei Webansichten – beide als Kind des Fensters (so sieht es Tauri für mehrere Webansichten vor; ein
+        // WebviewWindow mit zusätzlichem Kind blieb unter Windows weiß, 09.12.2026): die Oberfläche füllt das Fenster, das Bauportal
+        // legt bauportal_lage darüber
         let cfg = app.config().app.windows.iter().find(|w| w.label == "main").cloned().ok_or("Fensterangaben fehlen")?;
-        WebviewWindowBuilder::from_config(app.handle(), &cfg)?.on_download(pdf_kern::herunterladen(app.handle().clone())).build()?;
+        let fenster = tauri::window::WindowBuilder::new(app, "main")
+            .title(&cfg.title)
+            .inner_size(cfg.width, cfg.height)
+            .min_inner_size(cfg.min_width.unwrap_or(900.0), cfg.min_height.unwrap_or(600.0))
+            .center()
+            .build()?;
+        let oberflaeche = WebviewBuilder::new("main", cfg.url.clone())
+            .disable_drag_drop_handler()
+            .on_download(pdf_kern::herunterladen(app.handle().clone()))
+            .auto_resize();
+        let groesse = fenster.inner_size()?.to_logical::<f64>(fenster.scale_factor()?);
+        fenster.add_child(oberflaeche, LogicalPosition::new(0.0, 0.0), groesse)?;
         Ok(())
     })
     .run(tauri::generate_context!())
